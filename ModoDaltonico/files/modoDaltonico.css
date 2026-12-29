@@ -1,0 +1,182 @@
+/**
+ * Modo Daltónico - Estilos.
+ *
+ * El modo NO cambia colores de elementos: aplica un filtro SVG de
+ * corrección (daltonización, feColorMatrix) definido en modoDaltonico.js,
+ * que redistribuye solo la información de color que se pierde en cada
+ * tipo de daltonismo y conserva luminancia, legibilidad y jerarquía.
+ *
+ * Todo se controla con variables CSS (sin asumir un tema base).
+ */
+
+:root {
+  --md-filter: none;
+  --md-widget-bg: #fff;
+  --md-widget-fg: #1a1a1a;
+  --md-widget-border: #595959;
+  --md-widget-accent: #0b5cad;
+  --md-widget-accent-fg: #fff;
+  --md-focus-ring: #ffbf47;
+  --md-widget-offset: 16px;
+  --md-widget-z: 1040;
+  --md-widget-reserve: 64px;
+  --md-font-size: 13px;
+}
+
+/* ---------------------------------------------------------------
+ * Filtros por tipo. Se aplican a cada hijo directo de <body> salvo
+ * el widget: así el widget queda nítido y los elementos fixed de
+ * primer nivel (p. ej. la barra superior) conservan su posición.
+ * Si el filtro SVG no existe, el navegador lo ignora (fallback seguro).
+ * ------------------------------------------------------------- */
+html.md-active.md-protanopia {
+  --md-filter: url(#md-filter-protanopia);
+}
+
+html.md-active.md-deuteranopia {
+  --md-filter: url(#md-filter-deuteranopia);
+}
+
+html.md-active.md-tritanopia {
+  --md-filter: url(#md-filter-tritanopia);
+}
+
+html.md-active body > *:not(.md-widget):not(.md-svg-defs):not(script):not(style):not(link) {
+  filter: var(--md-filter);
+}
+
+/* ---------------------------------------------------------------
+ * Ayudas visuales (sin tocar colores): distinguir enlaces, foco y
+ * alertas por forma y no solo por color.
+ * ------------------------------------------------------------- */
+html.md-active .main-content a:not(.btn):not([role='button']) {
+  text-decoration: underline;
+}
+
+html.md-active a:focus,
+html.md-active button:focus,
+html.md-active input:focus,
+html.md-active select:focus,
+html.md-active textarea:focus {
+  outline: 3px solid var(--md-focus-ring);
+  outline-offset: 2px;
+}
+
+html.md-active .alert {
+  border-left-style: solid;
+  border-left-width: 6px;
+}
+
+/* Reserva espacio al final para que el widget no tape contenido. */
+html.md-has-widget body {
+  padding-bottom: var(--md-widget-reserve);
+}
+
+/* ---------------------------------------------------------------
+ * Widget flotante.
+ * ------------------------------------------------------------- */
+.md-widget {
+  align-items: center;
+  background: var(--md-widget-bg);
+  border: 1px solid var(--md-widget-border);
+  border-radius: 24px;
+  bottom: var(--md-widget-offset);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  color: var(--md-widget-fg);
+  display: flex;
+  font-size: var(--md-font-size);
+  gap: 6px;
+  line-height: 1.4;
+  padding: 4px 6px;
+  position: fixed;
+  right: var(--md-widget-offset);
+  z-index: var(--md-widget-z);
+}
+
+.md-toggle {
+  background: var(--md-widget-bg);
+  border: 2px solid var(--md-widget-accent);
+  border-radius: 20px;
+  color: var(--md-widget-accent);
+  cursor: pointer;
+  font-size: var(--md-font-size);
+  font-weight: bold;
+  min-height: 32px;
+  padding: 4px 12px;
+}
+
+.md-toggle[aria-pressed='true'] {
+  background: var(--md-widget-accent);
+  color: var(--md-widget-accent-fg);
+}
+
+.md-toggle:focus,
+.md-select:focus {
+  outline: 3px solid var(--md-focus-ring);
+  outline-offset: 2px;
+}
+
+.md-select {
+  background: var(--md-widget-bg);
+  border: 1px solid var(--md-widget-border);
+  border-radius: 4px;
+  color: var(--md-widget-fg);
+  font-size: var(--md-font-size);
+  min-height: 32px;
+  padding: 2px 4px;
+}
+
+.md-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Indicador de accesibilidad (RF4). */
+.md-badge {
+  background: var(--md-widget-fg);
+  border-radius: 12px;
+  color: var(--md-widget-bg);
+  display: none;
+  font-weight: bold;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+html.md-active .md-badge {
+  display: inline-block;
+}
+
+.md-sr-only {
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.md-svg-defs {
+  height: 0;
+  overflow: hidden;
+  position: absolute;
+  width: 0;
+}
+
+@media (max-width: 480px) {
+  .md-badge {
+    display: none !important;
+  }
+
+  .md-widget {
+    --md-widget-offset: 8px;
+  }
+}
+
+@media print {
+  .md-widget {
+    display: none;
+  }
+}
